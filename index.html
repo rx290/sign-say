@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign and Say</title>
+<meta name="description" content="Short anonymous survey: what would you say, and which hand gesture would you use, to control things at home.">
+<meta name="theme-color" content="#0f766e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f5; --card:#ffffff; --ink:#1b1f1d; --muted:#5b6560; --line:#d9dfdb;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d8efec; --warn:#b45309;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111513; --card:#1a201d; --ink:#e8ece9; --muted:#9aa5a0; --line:#2e3833;
+    --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#163a36; --warn:#f59e0b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111513; --card:#1a201d; --ink:#e8ece9; --muted:#9aa5a0; --line:#2e3833;
+  --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#163a36; --warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.step{font-size:13px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+h1{font-size:24px;margin:8px 0 4px}
+h2{font-size:15px;margin:22px 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ur{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;direction:rtl;text-align:right;line-height:2.1;font-size:17px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.sit{font-size:20px;font-weight:600}
+.sit+.ur{font-size:19px;color:var(--ink);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-size:16px;min-height:48px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chip small{display:block;font-family:"Noto Nastaliq Urdu",serif;font-size:13px;color:var(--muted);line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 4px;font:inherit;cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+.g[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.g .e{font-size:30px;line-height:1.2}
+.g .en{font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.g .u{font-family:"Noto Nastaliq Urdu",serif;font-size:11px;color:var(--muted);line-height:1.9;text-align:center}
+textarea,input[type=text]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:56px}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{appearance:none;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:18px;min-height:56px;padding:0 18px;cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--accent-ink);flex:1}
+.btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .u{font-family:"Noto Nastaliq Urdu",serif;font-weight:400;font-size:14px;margin-left:6px}
+label.consent{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+label.consent input{width:26px;height:26px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}
+.note{font-size:14px;color:var(--warn)}
+.hide{display:none}
+ul.sum{padding-left:18px;margin:6px 0}
+ul.sum li{margin:4px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="step"><span id="stepTxt"></span><span id="queueTxt"></span></div>
+  </header>
+  <main id="screen"></main>
+</div>
+<nav class="nav"><div class="in">
+  <button class="btn sec" id="back" type="button">Back</button>
+  <button class="btn pri" id="next" type="button">Next</button>
+</div></nav>
+
+<script>
+"use strict";
+/* Answers go to the existing Google Form, so they land in the same responses sheet. */
+var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfmlZb5cngIsZS3WQ192NKbcDH1_Q9wUsDePzByHJJCQ2b4ZQ/formResponse";
+var ENTRY_AGE = "entry.2939447", ENTRY_L1 = "entry.503299294";
+var PAGE_HISTORY = "0,1,2,3,4,5,6,7,8,9,10,11,12,13";
+
+var SITUATIONS = [
+ {en:"Music is playing on your laptop and you want it to stop for a moment.", ur:"آپ کے لیپ ٹاپ پر میوزک چل رہا ہے اور آپ اسے کچھ دیر کے لیے روکنا چاہتے ہیں۔", lang:"entry.1487867574", say:"entry.1849999930", gest:"entry.1163834839"},
+ {en:"Music is too quiet to hear from across the room.", ur:"میوزک کی آواز اتنی کم ہے کہ کمرے کے دوسرے کونے تک سنائی نہیں دے رہی۔", lang:"entry.45051110", say:"entry.886502661", gest:"entry.1170865744"},
+ {en:"You are reading a PDF document and you have finished this page.", ur:"آپ ایک پی ڈی ایف فائل پڑھ رہے ہیں اور آپ نے یہ صفحہ ختم کر لیا ہے۔", lang:"entry.1430957920", say:"entry.1645715856", gest:"entry.251031327"},
+ {en:"You are reading a long web article and reached the bottom of the screen.", ur:"آپ انٹرنیٹ پر ایک لمبا مضمون پڑھ رہے ہیں اور اسکرین کے آخر تک پہنچ چکے ہیں۔", lang:"entry.1170121016", say:"entry.481305218", gest:"entry.1651589874"},
+ {en:"You are giving a presentation and you have finished talking about this slide.", ur:"آپ پریزنٹیشن دے رہے ہیں اور آپ نے اس سلائیڈ پر اپنی بات مکمل کر لی ہے۔", lang:"entry.557109347", say:"entry.846322546", gest:"entry.1263771748"},
+ {en:"You walk into a dark kitchen with your hands full.", ur:"آپ کے ہاتھ بھرے ہوئے ہیں اور آپ اندھیرے کچن میں داخل ہوتے ہیں۔", lang:"entry.1159212806", say:"entry.1076368858", gest:"entry.1652001212"},
+ {en:"The bedroom fan is running and you feel cold.", ur:"بیڈروم کا پنکھا چل رہا ہے اور آپ کو ٹھنڈ لگ رہی ہے۔", lang:"entry.570066313", say:"entry.979793260", gest:"entry.872982136"},
+ {en:"You want the bedroom air conditioner at twenty four degrees.", ur:"آپ بیڈروم کا اے سی چوبیس ڈگری پر چلانا چاہتے ہیں۔", lang:"entry.61711683", say:"entry.141064991", gest:"entry.1656449996"},
+ {en:"You want the sun to fill the bedroom, with the curtains completely open.", ur:"آپ چاہتے ہیں کہ پردے پوری طرح کھل جائیں اور بیڈروم میں دھوپ بھر جائے۔", lang:"entry.1947042972", say:"entry.1949937517", gest:"entry.1617090410"},
+ {en:"It feels very hot in the house and you want something done, but you do not name any device.", ur:"گھر میں بہت گرمی لگ رہی ہے اور آپ چاہتے ہیں کہ کچھ کیا جائے، لیکن آپ کسی ڈیوائس کا نام نہیں لیتے۔", lang:"entry.1902268204", say:"entry.431896648", gest:"entry.1123306161"},
+ {en:"You ask a family member what the weather is like outside.", ur:"آپ گھر کے کسی فرد سے پوچھتے ہیں کہ باہر کا موسم کیسا ہے۔", lang:"entry.962297788", say:"entry.204259219", gest:"entry.764318331"},
+ {en:"The assistant just asked you a yes or no question and you agree.", ur:"اسسٹنٹ نے ابھی آپ سے ہاں یا نہ والا سوال پوچھا ہے اور آپ اس سے متفق ہیں۔", lang:"entry.1955296038", say:"entry.782962627", gest:"entry.563588699"}
+];
+/* Option text must match the Google Form exactly. */
+var LANGS = [["English","انگریزی"],["Urdu script","اردو رسم الخط"],["Roman Urdu","رومن اردو"],["A mix of languages","زبانوں کا مکس"]];
+var AGES = [["Under 18","18 سے کم"],["18 to 21",""],["22 to 25",""],["26 to 35",""],["Over 35","35 سے زیادہ"],["Prefer not to say","نہیں بتانا"]];
+var L1S = [["Urdu","اردو"],["English","انگریزی"],["Punjabi","پنجابی"],["Pashto","پشتو"],["Sindhi","سندھی"],["Other","کوئی اور"],["Prefer not to say","نہیں بتانا"]];
+/* Gesture ids follow the tiny-intent canonical vocabulary (spec.py GESTURES_V2). */
+var GESTURES = [
+ ["swipe_left","👈","Swipe left","بائیں سوائپ"],
+ ["swipe_right","👉","Swipe right","دائیں سوائپ"],
+ ["swipe_up","👆","Swipe up","اوپر سوائپ"],
+ ["swipe_down","👇","Swipe down","نیچے سوائپ"],
+ ["push","✋","Push forward","آگے دھکیلیں"],
+ ["pull","🫳","Pull towards you","اپنی طرف کھینچیں"],
+ ["rotate_cw","🔃","Turn clockwise","سیدھا گھمائیں"],
+ ["rotate_ccw","🔄","Turn anticlockwise","الٹا گھمائیں"],
+ ["pinch","🤏","Pinch","چٹکی"],
+ ["circle","⭕","Draw a circle","دائرہ بنائیں"],
+ ["palm_hold","🖐️","Hold palm still","ہتھیلی روکیں"],
+ ["palm_tilt","🫱","Tilt palm","ہتھیلی جھکائیں"],
+ ["clap","👏","Clap","تالی"],
+ ["knock","✊","Knock in the air","ہوا میں دستک"],
+ ["finger_rub","🫰","Rub fingers","انگلیاں رگڑیں"],
+ ["lift","🙌","Lift hand up","ہاتھ اوپر اٹھائیں"],
+ ["none","🚫","No gesture","کوئی اشارہ نہیں"],
+ ["other","✏️","Something else","کچھ اور"]
+];
+
+var DRAFT_KEY = "signsay.draft.v1", QUEUE_KEY = "signsay.queue.v1";
+function load(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+function fresh(){ return {i:0, consent:false, age:"", l1:"", ans:SITUATIONS.map(function(){ return {lang:"", say:"", gest:"", other:""}; })}; }
+var S = load(DRAFT_KEY, null) || fresh();
+var TOTAL = SITUATIONS.length + 3; /* consent, about you, 12 situations, review */
+var screen = document.getElementById("screen"), nextB = document.getElementById("next"), backB = document.getElementById("back");
+
+function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function chip(group, val, label, ur, on){
+  return '<button type="button" class="chip" data-g="'+group+'" data-v="'+esc(val)+'" aria-pressed="'+(on?"true":"false")+'">'+esc(label)+(ur?'<small>'+ur+'</small>':'')+'</button>';
+}
+function guessLang(t){
+  var ar = /[؀-ۿ]/.test(t), la = /[A-Za-z]/.test(t);
+  if (ar && la) return "A mix of languages";
+  if (ar) return "Urdu script";
+  return "";
+}
+
+function render(){
+  var i = S.i;
+  document.getElementById("prog").style.width = Math.round(100 * i / (TOTAL - 1)) + "%";
+  backB.classList.toggle("hide", i === 0 || i === TOTAL);
+  nextB.disabled = false;
+  var html = "";
+  if (i === 0){
+    document.getElementById("stepTxt").textContent = "About 5 minutes";
+    html = '<h1>Sign and Say</h1><div class="ur">اشارہ اور بات</div>'
+      + '<div class="card"><p>Imagine you are talking to a voice assistant at home or on your laptop. For 12 everyday situations, tell us what you would say, and which hand gesture you would use.</p>'
+      + '<div class="ur">فرض کریں آپ گھر یا لیپ ٹاپ پر کسی وائس اسسٹنٹ سے بات کر رہے ہیں۔ بارہ روزمرہ صورتحال میں بتائیں کہ آپ کیا بولیں گے اور کون سا ہاتھ کا اشارہ استعمال کریں گے۔</div>'
+      + '<p>Write the way you really talk: English, Urdu, Roman Urdu or a mix. There are no wrong answers. You can skip anything.</p>'
+      + '<div class="ur">جیسے آپ اصل میں بولتے ہیں ویسے لکھیں: انگریزی، اردو، رومن اردو یا مکس۔ کوئی جواب غلط نہیں۔ کوئی بھی سوال چھوڑ سکتے ہیں۔</div></div>'
+      + '<div class="card"><p class="muted">Privacy: we do not ask for your name, email, phone or student ID, and there is no sign in. Answers are used only for research on a gesture and voice command system and are published only in anonymised form.</p>'
+      + '<div class="ur">ہم آپ کا نام، ای میل، فون یا اسٹوڈنٹ آئی ڈی نہیں پوچھتے۔ جوابات صرف تحقیق کے لیے ہیں اور گمنام شکل میں شائع ہوں گے۔</div>'
+      + '<label class="consent"><input type="checkbox" id="consent"'+(S.consent?" checked":"")+'><span>I am taking part voluntarily and agree that my anonymous answers can be used for research.<span class="ur" style="display:block">میں اپنی مرضی سے حصہ لے رہا/رہی ہوں اور اپنے گمنام جوابات تحقیق میں استعمال کرنے کی اجازت دیتا/دیتی ہوں۔</span></span></label></div>';
+    screen.innerHTML = html;
+    var cb = document.getElementById("consent");
+    nextB.disabled = !S.consent;
+    cb.onchange = function(){ S.consent = cb.checked; nextB.disabled = !cb.checked; persist(); };
+    setNext("Start", "شروع کریں");
+  } else if (i === 1){
+    document.getElementById("stepTxt").textContent = "About you (optional)";
+    html = '<h1>About you</h1><div class="ur">آپ کے بارے میں (اختیاری)</div>'
+      + '<h2>Age</h2><div class="chips">' + AGES.map(function(a){ return chip("age", a[0], a[0], a[1], S.age === a[0]); }).join("") + '</div>'
+      + '<h2>First language</h2><div class="chips">' + L1S.map(function(a){ return chip("l1", a[0], a[0], a[1], S.l1 === a[0]); }).join("") + '</div>';
+    screen.innerHTML = html;
+    setNext("Next", "آگے");
+  } else if (i <= SITUATIONS.length + 1){
+    var k = i - 2, s = SITUATIONS[k], a = S.ans[k];
+    document.getElementById("stepTxt").textContent = "Situation " + (k + 1) + " of " + SITUATIONS.length;
+    html = '<div class="card"><div class="sit">' + esc(s.en) + '</div><div class="ur">' + s.ur + '</div></div>'
+      + '<h2>What would you say?</h2><div class="ur" style="margin-top:-6px">آپ کیا بولیں گے؟</div>'
+      + '<textarea id="say" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it exactly as you would say it">' + esc(a.say) + '</textarea>'
+      + '<h2>Which language is that?</h2><div class="chips" id="langs">' + LANGS.map(function(l){ return chip("lang", l[0], l[0], l[1], a.lang === l[0]); }).join("") + '</div>'
+      + '<h2>Which hand gesture would you use?</h2><div class="ur" style="margin-top:-6px">آپ کون سا ہاتھ کا اشارہ استعمال کریں گے؟</div>'
+      + '<div class="grid">' + GESTURES.map(function(g){
+          return '<button type="button" class="g" data-g="gest" data-v="'+g[0]+'" aria-pressed="'+(a.gest===g[0]?"true":"false")+'"><span class="e" aria-hidden="true">'+g[1]+'</span><span class="en">'+g[2]+'</span><span class="u">'+g[3]+'</span></button>';
+        }).join("") + '</div>'
+      + '<div id="otherBox" class="'+(a.gest==="other"?"":"hide")+'" style="margin-top:10px"><input type="text" id="other" dir="auto" placeholder="Describe your gesture" value="'+esc(a.other)+'"></div>';
+    screen.innerHTML = html;
+    var ta = document.getElementById("say");
+    ta.oninput = function(){
+      a.say = ta.value;
+      var g = guessLang(ta.value);
+      if (g && !a.langTouched){ a.lang = g; markGroup("lang", g); }
+      persist();
+    };
+    var ot = document.getElementById("other");
+    ot.oninput = function(){ a.other = ot.value; persist(); };
+    setNext(k === SITUATIONS.length - 1 ? "Review" : "Next", k === SITUATIONS.length - 1 ? "جائزہ" : "آگے");
+  } else if (i === TOTAL - 1){
+    document.getElementById("stepTxt").textContent = "Review and send";
+    var done = S.ans.filter(function(x){ return x.say.trim() || x.gest; }).length;
+    html = '<h1>Ready to send</h1><div class="ur">بھیجنے کے لیے تیار</div>'
+      + '<div class="card"><p>You answered <b>' + done + '</b> of ' + SITUATIONS.length + ' situations.</p><ul class="sum">'
+      + S.ans.map(function(x, n){ return '<li>' + (n + 1) + '. ' + (x.say.trim() ? esc(x.say.trim()) : '<span class="muted">(skipped)</span>') + (x.gest ? ' <span class="muted">[' + esc(x.gest === "other" ? (x.other || "other") : x.gest) + ']</span>' : '') + '</li>'; }).join("")
+      + '</ul><p class="muted">Tap Back to change anything.</p></div>';
+    if (!done) html += '<p class="note">Please answer at least one situation before sending.</p>';
+    screen.innerHTML = html;
+    nextB.disabled = !done;
+    setNext("Send", "بھیجیں");
+  } else {
+    document.getElementById("stepTxt").textContent = "Done";
+    document.getElementById("prog").style.width = "100%";
+    screen.innerHTML = '<h1>Thank you!</h1><div class="ur">بہت شکریہ!</div>'
+      + '<div class="card" id="sendState"><p>' + (S.status || "Sending...") + '</p></div>'
+      + '<p class="muted">Please share this link with friends and family. Every new voice helps.</p><div class="ur">یہ لنک دوستوں اور گھر والوں کو بھیجیں۔ ہر نئی آواز مدد کرتی ہے۔</div>';
+    setNext("Another person answers", "کوئی اور جواب دے");
+  }
+  updateQueueTxt();
+  window.scrollTo(0, 0);
+}
+function setNext(en, ur){ nextB.innerHTML = esc(en) + '<span class="u">' + ur + '</span>'; }
+function markGroup(group, val){
+  Array.prototype.forEach.call(screen.querySelectorAll('[data-g="'+group+'"]'), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === val ? "true" : "false"); });
+}
+function persist(){ save(DRAFT_KEY, S); }
+
+screen.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-g]"); if (!b) return;
+  var g = b.getAttribute("data-g"), v = b.getAttribute("data-v");
+  var on = b.getAttribute("aria-pressed") !== "true";
+  var val = on ? v : "";
+  if (g === "age") S.age = val;
+  else if (g === "l1") S.l1 = val;
+  else {
+    var a = S.ans[S.i - 2];
+    if (g === "lang"){ a.lang = val; a.langTouched = true; }
+    if (g === "gest"){
+      a.gest = val;
+      document.getElementById("otherBox").classList.toggle("hide", val !== "other");
+      if (val === "other") document.getElementById("other").focus();
+    }
+  }
+  markGroup(g, val); persist();
+});
+
+function buildPayload(){
+  var p = new URLSearchParams();
+  if (S.age) p.append(ENTRY_AGE, S.age);
+  if (S.l1) p.append(ENTRY_L1, S.l1);
+  SITUATIONS.forEach(function(s, k){
+    var a = S.ans[k];
+    if (a.lang) p.append(s.lang, a.lang);
+    if (a.say.trim()) p.append(s.say, a.say.trim());
+    if (a.gest) p.append(s.gest, a.gest === "other" ? ("other: " + (a.other || "").trim()) : a.gest);
+  });
+  p.append("pageHistory", PAGE_HISTORY);
+  return p.toString();
+}
+function post(body){
+  return fetch(FORM_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:body});
+}
+function flushQueue(){
+  var q = load(QUEUE_KEY, []);
+  if (!q.length || !navigator.onLine) return Promise.resolve();
+  var item = q[0];
+  return post(item).then(function(){
+    var cur = load(QUEUE_KEY, []); cur.shift(); save(QUEUE_KEY, cur); updateQueueTxt();
+    return flushQueue();
+  }, function(){});
+}
+function updateQueueTxt(){
+  var n = load(QUEUE_KEY, []).length;
+  document.getElementById("queueTxt").textContent = n ? (n + " waiting to send") : "";
+}
+function setStatus(t){ S.status = t; persist(); var el = document.getElementById("sendState"); if (el) el.innerHTML = "<p>" + t + "</p>"; }
+
+function submit(){
+  var body = buildPayload();
+  S.i = TOTAL; S.status = "Sending..."; persist(); render();
+  var queueIt = function(){
+    var q = load(QUEUE_KEY, []); q.push(body); save(QUEUE_KEY, q); updateQueueTxt();
+    setStatus("You seem to be offline. Your answers are saved on this phone and will be sent automatically when you open this page with internet. <span class=\"ur\" style=\"display:block\">انٹرنیٹ آنے پر جوابات خود بخود چلے جائیں گے۔</span>");
+  };
+  if (!navigator.onLine) return queueIt();
+  post(body).then(function(){ setStatus("Your answers were sent. <span class=\"ur\" style=\"display:block\">آپ کے جوابات بھیج دیے گئے۔</span>"); }, queueIt);
+}
+
+nextB.onclick = function(){
+  if (S.i === TOTAL){ S = fresh(); S.consent = false; persist(); render(); return; }
+  if (S.i === TOTAL - 1) return submit();
+  S.i++; persist(); render();
+};
+backB.onclick = function(){ if (S.i > 0){ S.i--; persist(); render(); } };
+window.addEventListener("online", flushQueue);
+
+render();
+flushQueue();
+</script>
+</body>
+</html>
